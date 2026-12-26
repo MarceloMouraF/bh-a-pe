@@ -32,9 +32,9 @@
   const MAIS_PARADAS = 9; // o que cabe em um link do Google Maps
   const CURTOS = { carro: 'Por perto', montar: 'Sua rota', sugerir: 'Sugestão', lugares: 'Lugares', ate: 'Ida', prontas: 'Prontas', arquivo: 'Seu trajeto' };
   const E = { modo: '', tela: 'pedido', de: null, ate: null, pontos: [], volta: 'fechar', entre: '', ranking: ['bares', 'historia'], km: 5, voltar: true, subida: '', escolhidas: [], tema: 'bares', quantos: 6, menosSubida: false, aMais: .25, opcoes: [], atual: 0, nome: '', pace: lerNumero('bh-pace', PACE), ladeiras: true,
-    bike: !!lerNumero('bh-bike', { de: 1, ate: 1, padrao: 0 }), vel: lerNumero('bh-vel', VEL), outroKm: 5, ciclovias: false, raio: 2, tipos: [...S.TIPOS], paradas: [] };
+    bike: !!lerNumero('bh-bike', { de: 1, ate: 1, padrao: 0 }), vel: lerNumero('bh-vel', VEL), outroKm: 5, ciclovias: false, ver: new Set([0, 1, 2, 3]), apoio: false, nomes: null, raio: 2, tipos: [...S.TIPOS], paradas: [] };
   if (E.bike) { E.km = 15; E.ciclovias = true; } else E.outroKm = 15;
-  let R = null, mapa, nomes = () => {}, pronto = false, marcas = [], conta = 0, balao;
+  let R = null, mapa, camadas, nomes = () => {}, pronto = false, marcas = [], conta = 0, balao;
   const celular = () => matchMedia('(max-width:860px)').matches;
   const atual = () => E.opcoes[E.atual] || null;
   const tempo = m => m < 60 ? `${Math.max(1, Math.round(m))} min` : `${Math.floor(Math.round(m) / 60)} h ${String(Math.round(m) % 60).padStart(2, '0')}`;
@@ -44,10 +44,15 @@
   const { col, ponto } = S, linha = (c, p = {}) => ({ type: 'Feature', properties: p, geometry: { type: 'LineString', coordinates: c } });
   function criarMapa() {
     if (mapa) return mapa.resize();
-    mapa = S.criarMapa('mapa-rotas', { fitBoundsOptions: { padding: { ...margem(), top: 30 } } });
+    mapa = S.criarMapa('mapa-rotas', t => avisar(t), { fitBoundsOptions: { padding: { ...margem(), top: 30 } } });
+    camadas = S.camadas(mapa, { aoAbrir: () => { if (celular()) gaveta(false); },
+      grupos: () => [{ titulo: 'Lugares', itens: S.itensLugares(E.ver, E.apoio) },
+        { titulo: 'Cidade', itens: [...(E.modo === 'carro' ? [] : [S.ITEM_LADEIRAS(E.ladeiras)]), S.ITEM_CICLOVIAS(E.ciclovias), S.ITEM_NOMES(E.nomes ?? livre())] }],
+      mudar: (k, sim) => { if (/^t\d/.test(k)) E.ver[sim ? 'add' : 'delete'](+k[1]); else E[k] = sim; desenhar(); } });
     mapa.on('style.load', () => {
       S.camadaLadeiras(mapa);
       S.camadaCiclovias(mapa);
+      S.camadaApoio(mapa);
       for (const id of ['raio', 'areas', 'outras', 'rota', 'faixas', 'vistos', 'kms', 'cursor']) mapa.addSource(id, { type: 'geojson', data: col([]) });
       mapa.addSource('lugares', { type: 'geojson', data: S.pontos() });
       mapa.addLayer({ id: 'raio', type: 'fill', source: 'raio', paint: { 'fill-color': '#1f5fbf', 'fill-opacity': .09 } });
@@ -95,7 +100,7 @@
     return { i, nome: R.nomeDoNo(i) };
   }
   function aoTocar(e) {
-    if (!R || !pronto) return;
+    if (!R || !pronto || camadas.tocou()) return;
     const { lng, lat } = e.lngLat, outra = mapa.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['outras-toque'] })[0];
     const l0 = lugarTocado(e.point);
     if (balao) { balao.remove(); balao = null; }
@@ -136,7 +141,7 @@
     if (!pronto || !pts.length) return;
     mapa.resize();
     const lo = pts.map(p => p[0]), la = pts.map(p => p[1]);
-    mapa.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: margem(), maxZoom: max, duration: 600 });
+    mapa.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: margem(), maxZoom: max, duration: 600, bearing: mapa.getBearing() });
   }
   /** Pedaços da rota com a mesma faixa de inclinação, na ordem: [faixa, pontos do perfil]. */
   function pedacos(r) {
@@ -148,6 +153,8 @@
     return l;
   }
   const grau = p => R.paraGrau(p);
+  /** Ainda sem ponto nem rota: os bairros ajudam a escolher a saída. */
+  const livre = () => !atual() && !E.de && !E.ate && !(E.modo === 'montar' && E.pontos.length);
   /** Coloca no mapa a rota escolhida, as outras opções, os lugares e os pontos marcados. */
   function desenhar(mover) {
     if (!pronto || !R) return;
@@ -161,7 +168,11 @@
     poe('areas', (E.modo === 'lugares' ? E.escolhidas : vistos).filter(l => l.contorno).map(l => ({ type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: l.contorno.map(a => [a]) } })));
     poe('raio', noCarro ? [circulo(R.grau(E.de.i), E.raio * 1000)] : []);
     S.verCiclovias(mapa, E.ciclovias);
-    nomes(!r && !E.de && !E.ate && !(E.modo === 'montar' && E.pontos.length));
+    S.verApoio(mapa, E.apoio);
+    nomes(E.nomes === null ? livre() ? 'livre' : 'rota' : E.nomes ? 'sempre' : 'nao');
+    const ligados = ['in', ['get', 'c'], ['literal', [...E.ver]]];
+    for (const c of ['', '-ponto']) { mapa.setFilter('lugares' + c, ['all', ['==', ['get', 'm'], 0], ligados]); mapa.setFilter('vistos' + c, ligados); }
+    camadas.pintar();
     // Com uma rota na tela, os lugares fora dela e as cores das outras ruas recuam.
     const escolhendo = E.modo === 'lugares' && !r;
     S.verLadeiras(mapa, E.ladeiras && E.modo !== 'carro', r ? .33 : .9);
@@ -511,9 +522,6 @@
     $('r-contagem').innerHTML = r ? `<b>${num(r.km, 1)} km</b> sobe ${num(r.sobe)} m` : `<b>${CURTOS[E.modo] || 'Rotas'}</b>`;
     rotuloGaveta();
     dica();
-    $('r-ladeiras').checked = E.ladeiras;
-    $('r-ciclovias').checked = E.ciclovias;
-    $('r-ladeiras').parentElement.hidden = E.modo === 'carro';
     if (r) { if ($('r-perfil')) desenharPerfil(r); if (r.passos) setTimeout(() => ligarGoogle(r)); }
   }
   const seletor = e => e.id ? '#' + e.id : ['jeito', 'campo', 'rank', 'tema', 'opcao', 'km', 'tipo', 'parada', 'acao'].filter(k => e.dataset[k] !== undefined).map(k => `[data-${k}="${CSS.escape(e.dataset[k])}"]`).concat(e.dataset.valor !== undefined ? [`[data-valor="${CSS.escape(e.dataset.valor)}"]`] : []).join('');
@@ -613,12 +621,10 @@
   }
 
   // ---------------------------------------------------------------- ligações com a página
-  function gaveta(abrir) { $('r-painel').classList.toggle('aberto', abrir); $('r-puxador').setAttribute('aria-expanded', abrir); rotuloGaveta(); }
+  function gaveta(abrir) { if (abrir && camadas && celular()) camadas.fechar(); $('r-painel').classList.toggle('aberto', abrir); $('r-puxador').setAttribute('aria-expanded', abrir); rotuloGaveta(); }
   function rotuloGaveta() { $('r-puxador').querySelector('.abrir').textContent = $('r-painel').classList.contains('aberto') ? 'Ver mapa' : atual() ? 'Ver rota' : 'Opções'; }
   $('r-puxador').addEventListener('click', () => { gaveta(!$('r-painel').classList.contains('aberto')); if (atual()) enquadrar(atual().linha); });
   $('r-desfazer').addEventListener('click', () => { E.pontos.pop(); calcular(); });
-  $('r-ladeiras').addEventListener('change', ev => { E.ladeiras = ev.target.checked; desenhar(); });
-  $('r-ciclovias').addEventListener('change', ev => { E.ciclovias = ev.target.checked; desenhar(); });
   const corpo = $('r-corpo');
   corpo.addEventListener('click', ev => {
     const b = ev.target.closest('button, a');

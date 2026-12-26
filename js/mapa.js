@@ -61,13 +61,12 @@
   let subindo;
   S.ladeirasDoMapa = () => subindo || (subindo = S.R.ladeiras());
 
-  S.criarMapa = (onde, opcoes) => {
-    const m = new maplibregl.Map({ container: onde, style: OFM + '/styles/positron', bounds: S.limites, minZoom: 10, maxZoom: 19, maxBounds: [[-44.35, -20.25], [-43.6, -19.6]], dragRotate: false, pitchWithRotate: false,
+  S.criarMapa = (onde, avisar, opcoes) => {
+    const m = new maplibregl.Map({ container: onde, style: OFM + '/styles/positron', bounds: S.limites, minZoom: 10, maxZoom: 19, maxBounds: [[-44.35, -20.25], [-43.6, -19.6]], ...S.GIRO,
       attributionControl: { compact: true, customAttribution: 'Altitude, ciclovias e cadastro: Prefeitura de BH' },
-      locale: { 'NavigationControl.ZoomIn': 'Aproximar', 'NavigationControl.ZoomOut': 'Afastar', 'AttributionControl.ToggleAttribution': 'Mostrar créditos do mapa' }, ...opcoes });
+      locale: { 'NavigationControl.ZoomIn': 'Aproximar', 'NavigationControl.ZoomOut': 'Afastar', 'AttributionControl.ToggleAttribution': 'Mostrar créditos do mapa', ...S.GIRO_TEXTOS }, ...opcoes });
     window.addEventListener('resize', () => m.resize());
-    m.touchZoomRotate.disableRotation();
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    S.controles(m, avisar);
     m.on('style.load', () => {
       for (const c of m.getStyle().layers) {
         if (c.type === 'fill-extrusion') m.removeLayer(c.id);
@@ -112,6 +111,17 @@
     m.addLayer({ id: 'ciclovias-dividida', type: 'line', source: 'ciclovias', filter: ['==', ['get', 't'], 2], layout: canto, paint: { 'line-color': S.COR_CICLO, 'line-width': larga(1), 'line-dasharray': [1.6, 1.2] } }, antes);
   };
   S.verCiclovias = (m, sim) => { for (const c of ['ciclovias-borda', 'ciclovias', 'ciclovias-dividida']) m.setLayoutProperty(c, 'visibility', sim ? 'visible' : 'none'); };
+  S.camadaApoio = m => {
+    m.addSource('apoio', { type: 'geojson', data: S.col([]) });
+    m.addLayer({ id: 'apoio', type: 'circle', source: 'apoio', minzoom: 11, paint: { 'circle-color': ['match', ['get', 't'], 'agua', '#2aa7d8', '#5b6577'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 13, 4, 16, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+  };
+  S.verApoio = (m, sim) => m.getSource('apoio').setData(S.col(sim ? Object.entries(S.apoio).flatMap(([t, v]) => S.par(v).map(c => S.ponto(c, { t }))) : []));
+  const cor = fundo => `<i class="camada-cor" style="background:${fundo}"></i>`;
+  /** Itens do botão Camadas que valem no mapa e nas rotas. "tem" diz o que está ligado. */
+  S.itensLugares = (tipos, apoio) => [...['Bares', 'História', 'Cultura', 'Praças'].map((nome, c) => ({ k: 't' + c, nome, selo: S.selo(c), sim: tipos.has(c) })), { k: 'apoio', nome: 'Água e banheiro', selo: cor('linear-gradient(90deg,#2aa7d8 50%,#5b6577 50%)'), sim: apoio }];
+  S.ITEM_LADEIRAS = sim => ({ k: 'ladeiras', nome: 'Ladeiras', selo: cor(`linear-gradient(90deg,${S.COR_FAIXA.slice(1).join()})`), sim });
+  S.ITEM_CICLOVIAS = sim => ({ k: 'ciclovias', nome: 'Ciclovias', selo: cor(S.COR_CICLO), sim });
+  S.ITEM_NOMES = sim => ({ k: 'nomes', nome: 'Bairros', selo: '<i class="camada-cor limite"></i>', sim });
   /** Símbolos dos lugares: os marcantes aparecem de longe, os outros ao aproximar. */
   S.camadasLugares = (m, fonte, filtro = true) => {
     const cor = ['match', ['get', 'c'], 0, S.COR_TIPO[0], 1, S.COR_TIPO[1], 2, S.COR_TIPO[2], S.COR_TIPO[3]];
@@ -143,14 +153,16 @@
       m.addLayer({ id: id + '-linha', type: 'line', source: id, layout: { 'line-join': 'round' }, paint: { 'line-color': '#123c7c', 'line-opacity': .55, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 1.8] } });
       m.addLayer({ id: id + '-nome', type: 'symbol', source: id + '-nome', layout: { 'text-field': ['get', 'nome'], 'text-font': ['Noto Sans Bold'], 'text-size': tamanho, 'text-max-width': 8, 'text-line-height': 1.15, 'text-padding': 3, 'symbol-sort-key': ['get', 'ordem'] }, paint: { 'text-color': '#123c7c', 'text-halo-color': '#fffffff2', 'text-halo-width': 2.2 } });
     }
-    return livre => {
-      const longe = matchMedia('(max-width:860px)').matches ? 11 : 11.6;
+    // 'livre': regiões e bairros até certo zoom; 'rota': só as regiões, de longe; 'sempre' e 'nao': escolha da pessoa em Camadas.
+    return modo => {
+      const longe = matchMedia('(max-width:860px)').matches ? 11 : 11.6, comBairros = modo === 'livre' || modo === 'sempre';
       for (const k of ['-linha', '-nome']) {
-        m.setLayerZoomRange('regioes' + k, 0, livre ? ATE_REGIAO : longe);
-        m.setLayerZoomRange('bairros' + k, ATE_REGIAO, ATE_BAIRRO);
-        m.setLayoutProperty('bairros' + k, 'visibility', livre ? 'visible' : 'none');
+        m.setLayerZoomRange('regioes' + k, 0, comBairros ? ATE_REGIAO : longe);
+        m.setLayerZoomRange('bairros' + k, ATE_REGIAO, modo === 'sempre' ? 24 : ATE_BAIRRO);
+        m.setLayoutProperty('regioes' + k, 'visibility', modo === 'nao' ? 'none' : 'visible');
+        m.setLayoutProperty('bairros' + k, 'visibility', comBairros ? 'visible' : 'none');
       }
-      for (const [id, min] of fundo) m.setLayerZoomRange(id, Math.max(min, livre ? ATE_BAIRRO : longe), 24);
+      for (const [id, min] of fundo) m.setLayerZoomRange(id, modo === 'nao' ? min : Math.max(min, { livre: ATE_BAIRRO, rota: longe, sempre: 23 }[modo]), 24);
     };
   };
 
@@ -183,8 +195,8 @@
   };
 
   // ---------------------------------------------------------------- página do mapa
-  const F = { tipos: new Set([0, 1, 2, 3]), grupos: new Set('wsvfo'), casas: false, ladeiras: true, ciclovias: false, apoio: false };
-  let mapa, pronto = false, aoAbrir = null, aberta = null, bairro = null, relogio;
+  const F = { tipos: new Set([0, 1, 2, 3]), grupos: new Set('wsvfo'), casas: false, ladeiras: true, ciclovias: false, apoio: false, nomes: false };
+  let mapa, camadas, nomes, pronto = false, aoAbrir = null, aberta = null, bairro = null, relogio;
   const celular = () => matchMedia('(max-width:860px)').matches;
   const avisar = (texto, fixo) => { const a = $('m-aviso'); a.textContent = texto; a.hidden = !texto; clearTimeout(relogio); if (texto && !fixo) relogio = setTimeout(() => { a.hidden = true; }, 4500); };
   const passa = l => F.tipos.has(l.c) && (l.c || [...l.u].some(g => F.grupos.has(g))) && (F.casas || l.p > 1);
@@ -192,16 +204,24 @@
 
   function criar() {
     if (mapa) return mapa.resize();
-    mapa = S.criarMapa('mapa', { fitBoundsOptions: { padding: 20 } });
+    mapa = S.criarMapa('mapa', avisar, { fitBoundsOptions: { padding: 20 } });
+    camadas = S.camadas(mapa, { aoAbrir: () => gaveta(false),
+      grupos: () => {
+        const lugares = S.itensLugares(F.tipos, F.apoio);
+        lugares.splice(4, 0, { k: 'casas', nome: 'Tombados', selo: S.selo(1), sim: F.casas && F.tipos.has(1) });
+        return [{ titulo: 'Lugares', itens: lugares }, { titulo: 'Cidade', itens: [S.ITEM_LADEIRAS(F.ladeiras), S.ITEM_CICLOVIAS(F.ciclovias), S.ITEM_NOMES(F.nomes)] }];
+      },
+      mudar: (k, sim) => { if (/^t\d/.test(k)) F.tipos[sim ? 'add' : 'delete'](+k[1]); else ligar(k, sim); pintarFiltros(); aplicar(); } });
     mapa.on('style.load', () => {
       S.camadaLadeiras(mapa);
       S.camadaCiclovias(mapa);
-      for (const id of ['areas', 'bairro', 'apoio', 'sel']) mapa.addSource(id, { type: 'geojson', data: S.col([]) });
+      for (const id of ['areas', 'bairro', 'sel']) mapa.addSource(id, { type: 'geojson', data: S.col([]) });
       mapa.addSource('lugares', { type: 'geojson', data: S.pontos() });
       mapa.addLayer({ id: 'bairro', type: 'line', source: 'bairro', layout: { 'line-join': 'round' }, paint: { 'line-color': '#123c7c', 'line-width': 3, 'line-dasharray': [2, 1.4] } });
-      mapa.addLayer({ id: 'apoio', type: 'circle', source: 'apoio', minzoom: 12, paint: { 'circle-color': ['match', ['get', 't'], 'agua', '#2aa7d8', '#5b6577'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 3, 16, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+      S.camadaApoio(mapa);
       S.camadasLugares(mapa, 'lugares', filtro());
       mapa.addLayer({ id: 'sel', type: 'circle', source: 'sel', paint: { 'circle-radius': 20, 'circle-color': 'transparent', 'circle-stroke-color': '#14213a', 'circle-stroke-width': 4 } });
+      nomes = S.camadaNomes(mapa);
       pronto = true;
       S.carregarRuas().then(() => { mapa.getSource('ladeiras').setData(S.ladeirasDoMapa()); aplicar(); }, () => avisar('Os dados das ruas não abriram. Recarregue a página.', true));
       aplicar();
@@ -214,7 +234,7 @@
   }
   const achar = q => { const r = celular() ? 14 : 6, f = mapa.queryRenderedFeatures([[q.x - r, q.y - r], [q.x + r, q.y + r]], { layers: ['lugares', 'lugares-ponto'] }); return f.sort((a, b) => a.properties.o - b.properties.o)[0]; };
   function aoTocar(e) {
-    if (!pronto) return;
+    if (!pronto || camadas.tocou()) return;
     const f = achar(e.point);
     if (f) return void (location.hash = '#/lugar/' + S.lugares[f.properties.i].slug);
     fechar(true);
@@ -235,14 +255,16 @@
     for (const c of ['lugares', 'lugares-ponto']) mapa.setFilter(c, filtro());
     S.verLadeiras(mapa, F.ladeiras);
     S.verCiclovias(mapa, F.ciclovias);
-    mapa.getSource('apoio').setData(S.col(F.apoio ? Object.entries(S.apoio).flatMap(([t, v]) => S.par(v).map(c => S.ponto(c, { t }))) : []));
+    S.verApoio(mapa, F.apoio);
+    nomes(F.nomes ? 'sempre' : 'nao');
+    camadas.pintar();
     listar();
   }
   function listar() {
     if (!pronto) return;
-    const b = mapa.getBounds(), l = S.lugares.filter(q => passa(q) && b.contains([q.lon, q.lat]));
+    const b = S.naTela(mapa), l = S.lugares.filter(q => passa(q) && b(q.lon, q.lat));
     $('m-contagem').innerHTML = `<b>${num(l.length)}</b> ${l.length === 1 ? 'lugar' : 'lugares'} nesta tela`;
-    $('m-lista').innerHTML = [...l].sort((a, c) => c.p - a.p).slice(0, 14).map(q => `<li><a href="#/lugar/${q.slug}">${S.seloDe(q)}<span>${esc(q.n)}<small>${S.nomeTipo(q)}${q.a || q.v ? ', ' + (q.a || q.v) : ''}</small></span></a></li>`).join('') || '<li class="nota">Nenhum lugar aqui. Afaste o mapa ou mude os filtros.</li>';
+    $('m-lista').innerHTML = [...l].sort((a, c) => c.p - a.p).slice(0, 14).map(q => `<li><a href="#/lugar/${q.slug}">${S.seloDe(q)}<span>${esc(q.n)}<small>${S.nomeTipo(q)}${q.a || q.v ? ', ' + (q.a || q.v) : ''}</small></span></a></li>`).join('') || '<li class="nota">Nenhum lugar aqui. Afaste o mapa ou mude as camadas.</li>';
   }
   function abrirLugar(l) {
     aberta = l;
@@ -251,6 +273,7 @@
     f.innerHTML = '<button type="button" class="fechar" aria-label="Fechar">&times;</button>' + S.ficha(l);
     f.hidden = false;
     gaveta(false);
+    if (camadas) camadas.fechar();
     const vai = () => {
       mapa.getSource('sel').setData(S.col([S.ponto([l.lon, l.lat])]));
       mapa.easeTo({ center: [l.lon, l.lat], zoom: Math.max(mapa.getZoom(), 15.5), padding: { bottom: celular() ? f.offsetHeight : 0, right: celular() ? 0 : 400, top: 0, left: 0 }, duration: 600 });
@@ -272,7 +295,7 @@
     c.hidden = false;
     const vai = () => {
       mapa.getSource('bairro').setData(S.col([{ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: b.aneis } }]));
-      mapa.fitBounds([[b.caixa[0], b.caixa[1]], [b.caixa[2], b.caixa[3]]], { padding: 60, duration: 700, maxZoom: 16 });
+      mapa.fitBounds([[b.caixa[0], b.caixa[1]], [b.caixa[2], b.caixa[3]]], { padding: 60, duration: 700, maxZoom: 16, bearing: mapa.getBearing() });
     };
     if (pronto) vai(); else aoAbrir = vai;
   }
@@ -310,15 +333,16 @@
     grupos.querySelector(`[data-grupo="${g}"]`).focus();
   });
   $('m-pins').addEventListener('click', () => {
-    const b = mapa && mapa.getBounds();
+    const b = mapa && S.naTela(mapa);
     S.exportarPins({ itens: S.itensPins(S.lugares.filter(passa).sort((p, q) => q.p - p.p || p.n.localeCompare(q.n))), tipos: S.TIPOS_PINS, nome: 'Lugares de Belo Horizonte', arquivo: 'pins-bh',
-      perto: b && { rotulo: 'Só nesta tela', tem: i => b.contains([S.lugares[i].lon, S.lugares[i].lat]) } });
+      perto: b && { rotulo: 'Só nesta tela', tem: i => b(S.lugares[i].lon, S.lugares[i].lat) } });
   });
-  for (const k of ['casas', 'ladeiras', 'ciclovias', 'apoio']) $('m-' + k).addEventListener('change', ev => { F[k] = ev.target.checked; if (k === 'casas' && F.casas) F.tipos.add(1); pintarFiltros(); aplicar(); });
+  function ligar(k, sim) { F[k] = sim; if (k === 'casas' && sim) F.tipos.add(1); }
+  for (const k of ['casas', 'ladeiras', 'ciclovias', 'apoio']) $('m-' + k).addEventListener('change', ev => { ligar(k, ev.target.checked); pintarFiltros(); aplicar(); });
   $('m-ficha').addEventListener('click', ev => { if (ev.target.closest('.fechar')) fechar(true); });
   $('m-ficha').addEventListener('keydown', ev => { if (ev.key === 'Escape') fechar(true); });
   $('m-bairro').addEventListener('click', ev => { if (!ev.target.closest('[data-limpar-bairro]')) return; bairro = null; $('m-bairro').hidden = true; mapa.getSource('bairro').setData(S.col([])); });
-  function gaveta(abrir) { $('m-painel').classList.toggle('aberto', abrir); $('m-puxador').setAttribute('aria-expanded', abrir); $('m-puxador').querySelector('.abrir').textContent = abrir ? 'Ver mapa' : 'Filtros'; }
+  function gaveta(abrir) { if (abrir && camadas) camadas.fechar(); $('m-painel').classList.toggle('aberto', abrir); $('m-puxador').setAttribute('aria-expanded', abrir); $('m-puxador').querySelector('.abrir').textContent = abrir ? 'Ver mapa' : 'Filtros'; }
   $('m-puxador').addEventListener('click', () => gaveta(!$('m-painel').classList.contains('aberto')));
   S.busca($('m-busca'), { rotulo: 'Lugar, rua ou bairro', achar: t => S.R ? S.R.achar(t) : S.acharLugar(t), escolher: a => {
     if (a.lugar) return void (location.hash = '#/lugar/' + a.lugar.slug);
