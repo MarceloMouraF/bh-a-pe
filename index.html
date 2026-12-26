@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BH a pé e de bike: rotas, bares, história e ladeiras</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Rotas para andar, correr e pedalar em Belo Horizonte, com a inclinação das ruas, ciclovias, botecos, prédios históricos, museus e praças pelo caminho.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://marcelomouraf.github.io/bh-a-pe/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://marcelomouraf.github.io/bh-a-pe/">
+<meta property="og:title" content="BH a pé e de bike">
+<meta property="og:description" content="Rotas para andar, correr e pedalar em Belo Horizonte, com as ladeiras, os botecos e a história do caminho.">
+<meta property="og:image" content="https://marcelomouraf.github.io/bh-a-pe/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Desenho da subida da Avenida Afonso Pena, com o nome do site.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23123c7c' d='M2 26V17a5 5 0 0 1 10 0v9zM12 26V11a6.500 6.500 0 0 1 13 0v15zM25 26v-8a2.750 2.750 0 0 1 5.500 0v8z'/%3E%3Cpath fill='%23dd7038' d='M1 27.500 31 24v5H1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topo">
+  <a class="marca" href="#/"><svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><path fill="#123c7c" d="M2 26V17a5 5 0 0 1 10 0v9zM12 26V11a6.500 6.500 0 0 1 13 0v15zM25 26v-8a2.750 2.750 0 0 1 5.500 0v8z"/><path fill="#dd7038" d="M1 27.500 31 24v5H1z"/></svg><span>BH a pé <small>e de bike</small></span></a>
+  <nav class="menu" aria-label="Principal">
+    <a href="#/" data-rota="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10"/></svg>Início</a>
+    <a href="#/rotas" data-rota="rotas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17c7 0 3-9.500 12-9.500"/><circle cx="5" cy="17" r="2.200"/><circle cx="19" cy="7" r="2.200"/></svg>Rotas</a>
+    <a href="#/mapa" data-rota="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>Mapa</a>
+    <a href="#/sobre" data-rota="sobre"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.5"/></svg>Sobre</a>
+  </nav>
+</header>
+
+<main id="conteudo" tabindex="-1">
+
+  <section class="pagina" data-pagina="inicio" hidden>
+    <div class="abre" id="abre">
+      <svg id="abre-arte" aria-hidden="true"></svg>
+      <div class="abre-texto">
+        <h1>Belo Horizonte a pé e de bike, ladeira por ladeira</h1>
+        <p>Rotas para andar, correr e pedalar passando por botecos, prédios históricos, museus e praças, sabendo antes o quanto cada rua sobe.</p>
+        <div class="acoes"><a class="botao" href="#/rotas">Fazer uma rota</a><a class="botao vazado" href="#/mapa?ladeiras">Ver as ladeiras</a></div>
+      </div>
+      <div class="abre-pe">
+        <p class="abre-leitura" id="abre-leitura"></p>
+        <div id="abre-km"><input type="range" id="abre-regua" min="0" max="1000" step="5" value="0" aria-label="Andar pela Avenida Afonso Pena"></div>
+      </div>
+    </div>
+    <p class="abre-resumo nota" id="abre-resumo"></p>
+
+    <div class="bloco">
+      <div class="bloco-topo"><h2>Para sair agora</h2><p>Escolha uma rota pronta e leve para o Google Maps, para o relógio ou para o app de corrida.</p></div>
+      <h3>A pé</h3>
+      <ul class="r-prontas grade" id="i-prontas"></ul>
+      <h3>De bike</h3>
+      <ul class="r-prontas grade" id="i-prontas-bike"></ul>
+    </div>
+
+    <div class="bloco subidas" id="subidas">
+      <div class="bloco-topo"><h2><span id="i-forte"></span> das ruas de BH são ladeira forte</h2><p>A conta usa <span data-numero="km"></span> km de rua e as curvas de nível de 1 metro da prefeitura. Só um terço é plano de verdade. <span class="so-toque">Toque</span><span class="so-mouse">Passe o mouse</span> na barra para ver cada faixa.</p></div>
+      <div id="i-faixas"></div>
+      <div class="bairros">
+        <div class="bairros-mapa"><svg id="i-mapa" role="img" aria-label="Mapa dos bairros de Belo Horizonte pintado pela inclinação média das ruas"></svg>
+          <ul class="faixas-texto escala" id="i-escala"></ul></div>
+        <div class="bairros-lado">
+          <h3>E o seu bairro?</h3>
+          <p>A cor é a inclinação média das ruas de cada bairro.</p>
+          <div id="i-busca"></div>
+          <div class="bairro-ficha" id="i-bairro" aria-live="polite"></div>
+          <div class="duas-listas"><div><h4>Mais íngremes</h4><ol class="barras" id="i-ingremes"></ol></div><div><h4>Mais planos</h4><ol class="barras" id="i-planos"></ol></div></div>
+          <p class="nota">Entre os bairros com mais de 4 km de rua.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloco" id="bike">
+      <div class="bloco-topo"><h2><span data-numero="ciclovias"></span> km para pedalar com menos carro</h2><p>São <span data-numero="ciclo1"></span> km de ciclovias e ciclofaixas e <span data-numero="ciclo2"></span> km em que a bicicleta divide o espaço com pedestres ou carros. As rotas de bike preferem esses trechos, respeitam a mão das ruas e fogem das ladeiras mais fortes.</p>
+        <div class="acoes"><a class="botao" href="#/rotas/sugerir?m=bike">Fazer uma rota de bike</a><a class="botao vazado" href="#/mapa?ciclovias">Ver as ciclovias</a></div></div>
+      <ul class="cartoes">
+        <li><h3>Levar no metrô e no MOVE</h3><p>O metrô aceita bicicleta todos os dias, das 5h15 às 23h: uma por pessoa, na primeira porta do primeiro carro, sem usar escada rolante nem elevador. Motorizada não entra.</p><p>No MOVE, só nos ônibus com suporte: de segunda a sexta depois das 20h30, sábado depois das 14h, domingo e feriado o dia todo, e de madrugada até as 5h. Dobrável de aro até 20 pode ir nos ônibus da cidade, sempre dobrada.</p><p class="nota">Regras do <a href="https://www.metrobh.com.br/wp-content/uploads/Bike_no_Metro.pdf" target="_blank" rel="noopener">Metrô BH</a> e da <a href="https://prefeitura.pbh.gov.br/bhtrans/informacoes/transportes/bicicletas/transporte-de-bicicletas" target="_blank" rel="noopener">BHTrans</a>, vistas em dezembro de 2026. A página da BHTrans é de 2021.</p></li>
+        <li><h3>Alugar uma bike</h3><p>A cidade tem cerca de 400 bicicletas elétricas compartilhadas em 51 estações, pelo aplicativo Tembici.</p><p class="nota"><a href="https://prefeitura.pbh.gov.br/bhtrans/informacoes/transportes/bicicletas/bicicletas-compartilhadas" target="_blank" rel="noopener">Página da prefeitura</a>, de maio de 2025.</p></li>
+        <li><h3>Se a sua é elétrica</h3><p>Desde novembro de 2026, elétrica só anda em rua de até 40 km/h. Na ciclovia o limite é 20 km/h, e em área de pedestres, 6 km/h.</p><p class="nota">Portaria BHTRANS 77/2026, <a href="https://pordentrodeminas.com.br/noticias/gerais/2026/11/bhtrans-estabelece-regras-para-bicicletas-eletricas-e-patinetes-em-bh-veja-onde-podem-circular/" target="_blank" rel="noopener">segundo o Por Dentro de Minas</a>. As rotas daqui não separam as ruas por velocidade.</p></li>
+      </ul>
+    </div>
+
+    <div class="bloco">
+      <div class="bloco-topo"><h2>BH ano a ano</h2><p>A cidade foi inaugurada em 12 de dezembro de 1897, no lugar do Arraial do Curral del Rei. Escolha uma década e veja o que ainda está de pé.</p></div>
+      <ul class="chave" id="i-chave"></ul>
+      <div class="tempo" id="i-tempo" role="group" aria-label="Décadas"></div>
+      <div class="decada" id="i-decada" aria-live="polite"></div>
+    </div>
+
+    <div class="bloco botecos">
+      <div class="bloco-topo"><h2><span data-numero="bares"></span> bares no mapa</h2><p>Cada grupo tem um símbolo. Junte alguns em um rolê, e o site escolhe a ordem que anda menos.</p>
+        <div class="acoes"><a class="botao claro" href="#/rotas/lugares?tema=bares">Montar um rolê</a></div></div>
+      <ul class="grupos" id="i-grupos"></ul>
+      <h3>Bares com Alma para começar</h3>
+      <ul class="lista-botecos" id="i-botecos"></ul>
+    </div>
+  </section>
+
+  <section class="pagina pagina-mapa rotas" data-pagina="rotas" hidden>
+    <aside class="filtros" id="r-painel" aria-label="Rota">
+      <button class="puxador" id="r-puxador" type="button" aria-expanded="false" aria-controls="r-corpo"><span class="contagem" id="r-contagem"></span><span class="abrir">Opções</span></button>
+      <div class="filtros-corpo" id="r-corpo"></div>
+    </aside>
+    <div class="area-mapa">
+      <div class="r-flutua"><p class="r-dica" id="r-dica" hidden></p><button type="button" id="r-desfazer" hidden>Desfazer</button></div>
+      <div id="mapa-rotas" class="tela" aria-label="Mapa da rota"></div>
+      <div class="r-chaves"><label class="r-chave"><input type="checkbox" id="r-ladeiras" checked> Ladeiras</label><label class="r-chave"><input type="checkbox" id="r-ciclovias"> Ciclovias</label></div>
+      <p class="aviso-mapa" id="r-aviso" role="status" hidden></p>
+    </div>
+  </section>
+
+  <section class="pagina pagina-mapa" data-pagina="mapa" hidden>
+    <aside class="filtros" id="m-painel" aria-label="O que mostrar no mapa">
+      <button class="puxador" id="m-puxador" type="button" aria-expanded="false" aria-controls="m-corpo"><span class="contagem" id="m-contagem"></span><span class="abrir">Filtros</span></button>
+      <div class="filtros-corpo" id="m-corpo">
+        <div class="m-bairro" id="m-bairro" hidden></div>
+        <div><h2 id="m-t1">Lugares</h2><div class="m-tipos" id="m-tipos" role="group" aria-labelledby="m-t1"></div>
+          <div class="m-tipos m-grupos" id="m-grupos" role="group" aria-label="Grupos de bar"></div>
+          <label class="marcar"><input type="checkbox" id="m-casas"> Casas e prédios tombados</label>
+          <label class="marcar"><input type="checkbox" id="m-apoio"> Água e banheiro público</label></div>
+        <div><h2>Ladeiras</h2><label class="marcar"><input type="checkbox" id="m-ladeiras" checked> Pintar pela inclinação</label>
+          <ul class="m-faixas" id="m-faixas"></ul><p class="nota" id="m-escala"></p></div>
+        <div><h2>Bicicleta</h2><label class="marcar"><input type="checkbox" id="m-ciclovias"> Mostrar as ciclovias</label>
+          <ul class="m-faixas"><li><i class="ciclo"></i>Ciclovia ou ciclofaixa</li><li><i class="ciclo dividida"></i>Espaço dividido com pedestres ou carros</li></ul></div>
+        <div><h2>Nesta tela</h2><ul class="m-lista" id="m-lista"></ul>
+          <button type="button" class="botao vazado m-pins" id="m-pins">Exportar pins</button></div>
+      </div>
+    </aside>
+    <div class="area-mapa">
+      <div class="mapa-topo"><div id="m-busca"></div></div>
+      <div id="mapa" class="tela" aria-label="Mapa de lugares e ladeiras"></div>
+      <p class="aviso-mapa" id="m-aviso" role="status" hidden></p>
+      <article class="ficha" id="m-ficha" tabindex="-1" hidden></article>
+    </div>
+  </section>
+
+  <section class="pagina" data-pagina="gpx" hidden>
+    <header class="capa"><h1>Como usar o GPX</h1><p>Leve a rota daqui para o relógio, o ciclocomputador ou o app de treino.</p></header>
+    <div class="simples texto">
+      <h2>Em resumo</h2>
+      <ol>
+        <li>Faça a rota e toque em <b>Baixar GPX</b>.</li>
+        <li>Abra o arquivo no app do seu relógio e salve a rota. No Strava e no Polar, isso é feito pelo site.</li>
+        <li>Mande para o relógio e selecione a rota antes de começar.</li>
+      </ol>
+      <p>Não usa relógio? O OsmAnd mostra a rota no celular. Você também pode usar o botão <b>Abrir no Google Maps</b>, que dispensa o arquivo.</p>
+      <p><a class="botao" id="gpx-voltar" href="#/rotas">Fazer uma rota</a></p>
+
+      <h2>O que vem no arquivo</h2>
+      <p>GPX é um formato aberto, feito para trocar trajetos entre aparelhos. O mesmo arquivo serve para todos os apps desta página.</p>
+      <p>O daqui leva a linha da rota, a altitude de cada trecho e os lugares que você marcou em "Exportar pins", que alguns aparelhos mostram no mapa. A sua meta de pace não vai junto.</p>
+
+      <h2>Passo a passo</h2>
+      <details class="r-mais guia"><summary>Garmin</summary>
+        <h3>Pelo celular</h3>
+        <ol><li>Baixe o GPX, toque no arquivo e escolha abrir ou compartilhar com o Garmin Connect.</li><li>Escolha o tipo de percurso, dê um nome curto e salve.</li><li>No percurso salvo, toque em "Enviar para dispositivo" e sincronize o relógio.</li></ol>
+        <h3>Pelo computador</h3>
+        <ol><li>Entre em <a href="https://connect.garmin.com/" target="_blank" rel="noopener">connect.garmin.com</a>.</li><li>Abra a parte de treinamento e planejamento, depois "Percursos", e use "Importar" no fim da lista.</li><li>Salve e use "Enviar para dispositivo".</li></ol>
+        <h3>Na hora de correr</h3>
+        <p>No relógio, procure "Navegação" e "Percursos" e escolha a rota. O caminho no menu muda de um modelo para outro.</p>
+      </details>
+      <details class="r-mais guia"><summary>Meta de pace no Garmin (PacePro)</summary>
+        <p>O PacePro junta um percurso com uma meta de pace ou de tempo e calcula o ritmo de cada trecho, já contando as subidas. Durante a corrida, o relógio mostra se você está adiantado ou atrasado.</p>
+        <ol><li>Importe a rota para o Garmin Connect, como explicado acima.</li><li>Na parte de treinamento e planejamento, abra "Estratégias de ritmo PacePro".</li><li>Escolha o percurso e a meta, salve e envie para o relógio.</li></ol>
+        <p>Nem todo Garmin tem essa função. Ela existe, por exemplo, nos Forerunner 55, 165, 255, 265, 955 e 965 e nos Fenix 7 e 8. Se o seu não tiver, use a tabela "Tempo em cada km", que aparece junto da rota neste site.</p>
+      </details>
+      <details class="r-mais guia"><summary>Strava</summary>
+        <ol><li>No computador, entre em <a href="https://www.strava.com/" target="_blank" rel="noopener">strava.com</a> e abra "Painel", "Meus percursos" e "Criar novo percurso".</li><li>Envie o arquivo GPX, confira a linha no mapa e salve.</li><li>No celular, abra a tela de gravar atividade, toque no ícone de rota e escolha o percurso salvo.</li></ol>
+      </details>
+      <details class="r-mais guia"><summary>Amazfit (Zepp)</summary>
+        <ol><li>Toque no arquivo baixado e abra com o app Zepp.</li><li>Salve a rota e envie para o relógio.</li><li>No relógio, abra o treino, "Navegação", "Minhas Rotas" e escolha a rota.</li></ol>
+        <p>Só funciona nos modelos que têm navegação.</p>
+      </details>
+      <details class="r-mais guia"><summary>COROS</summary>
+        <ol><li>Toque no arquivo baixado, escolha o app COROS e salve a rota.</li><li>No app, abra a página de explorar e a biblioteca de rotas.</li><li>Abra a rota e sincronize com o relógio.</li></ol>
+      </details>
+      <details class="r-mais guia"><summary>Polar</summary>
+        <ol><li>No computador, entre em <a href="https://flow.polar.com/" target="_blank" rel="noopener">flow.polar.com</a> e abra os "Favoritos".</li><li>Use "Importar percurso", envie o GPX e salve.</li><li>Sincronize o relógio e escolha a rota ao começar o treino.</li></ol>
+        <p>Vale para Pacer Pro, Vantage V2, V3 e M3, Grit X e outros modelos com orientação de percurso.</p>
+      </details>
+      <details class="r-mais guia"><summary>Suunto</summary>
+        <ol><li>No app Suunto, abra o mapa e toque no sinal de mais.</li><li>Importe o GPX, salve e sincronize com o relógio.</li></ol>
+      </details>
+      <details class="r-mais guia"><summary>Samsung Galaxy Watch</summary>
+        <p>A Samsung só libera rotas em GPX no Galaxy Watch5 Pro e no Galaxy Watch Ultra.</p>
+        <ol><li>No celular, abra o Samsung Health e comece a preparar uma corrida.</li><li>Escolha a rota como alvo e importe o arquivo GPX.</li><li>Com o relógio conectado, a rota aparece nele.</li></ol>
+        <p>No Watch Ultra, a Samsung recomenda deixar uma distância entre a saída e a chegada, senão o relógio pode se confundir. Em uma volta fechada, siga a linha no mapa.</p>
+      </details>
+      <details class="r-mais guia"><summary>Apple Watch</summary>
+        <p>É preciso um app que leia GPX, como o WorkOutDoors. Ele mostra a rota no pulso, com o perfil das subidas, e avisa se você sair do caminho.</p>
+      </details>
+      <details class="r-mais guia"><summary>Só com o celular (OsmAnd)</summary>
+        <ol><li>Instale o OsmAnd, que existe para Android e iPhone, e baixe nele o mapa da região.</li><li>Toque no arquivo GPX e escolha abrir com o OsmAnd.</li><li>A rota fica em "Meus lugares", na aba de trilhas, e aparece no mapa mesmo sem internet.</li></ol>
+      </details>
+      <details class="r-mais guia"><summary>Google</summary>
+        <p>O app Google Maps não abre GPX. Use o botão "Abrir no Google Maps", que já leva os pontos da rota.</p>
+        <p>Para ver a linha exata, use o <a href="https://mymaps.google.com/" target="_blank" rel="noopener">Google My Maps</a> no computador: crie um mapa, clique em "Importar" e escolha o arquivo.</p>
+        <p>Para levar só os lugares, use "Exportar pins", na rota ou no mapa: filtre, marque os que quer e importe o arquivo no My Maps do mesmo jeito. No celular, o mapa fica no app Google Maps, em "Salvos" e depois "Mapas", que mostra os cinco mais recentes.</p>
+      </details>
+
+      <h2>Se der errado</h2>
+      <ul>
+        <li><b>O app não aparece na lista:</b> abra a pasta de downloads no gerenciador de arquivos do celular, segure o dedo no GPX e use "Compartilhar".</li>
+        <li><b>A rota não chega ao relógio:</b> abra o app do relógio com o Bluetooth ligado e sincronize de novo.</li>
+        <li><b>A distância ficou um pouco diferente:</b> é normal. O GPS do relógio mede por onde você passou, e não a linha do mapa.</li>
+      </ul>
+      <p class="nota">Conferido em dezembro de 2026 nas páginas de ajuda de <a href="https://support.strava.com/pt-BR/articles/15402061-como-faco-para-criar-uma-rota-a-partir-de-um-arquivo-gpx" target="_blank" rel="noopener">Strava</a>, <a href="https://support.coros.com/hc/en-us/articles/24181489692436-How-to-download-and-use-routes" target="_blank" rel="noopener">COROS</a>, <a href="https://support.polar.com/br/how-to-import-route" target="_blank" rel="noopener">Polar</a>, <a href="https://apac.suunto.com/pages/what-type-of-files-can-i-import-to-the-suunto-app" target="_blank" rel="noopener">Suunto</a>, <a href="https://support.amazfit.com/po/amazfit_balance/docs/X1hqd3dyuo0xtsxvYUMcer9GnHe" target="_blank" rel="noopener">Amazfit</a>, <a href="https://www.samsung.com/us/support/answer/ANS10003407" target="_blank" rel="noopener">Samsung</a>, <a href="https://osmand.net/docs/user/personal/tracks/manage-tracks" target="_blank" rel="noopener">OsmAnd</a> e <a href="https://support.google.com/mymaps/answer/3024836?hl=pt-BR" target="_blank" rel="noopener">Google</a>, no <a href="https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/PT-BR/GUID-27B26831-3708-46EA-BF15-18039D28EC3A.html" target="_blank" rel="noopener">manual da Garmin</a> e em um <a href="https://garmin.vaw.be/pt/community/day-86-import-gpx-file-to-garmin" target="_blank" rel="noopener">guia de usuário para importar no Garmin Connect</a>. Os menus podem mudar com as atualizações.</p>
+    </div>
+  </section>
+
+
+  <section class="pagina" data-pagina="sobre" hidden>
+    <header class="capa"><h1>Sobre</h1><p>De onde vêm os dados, como as contas são feitas e o que ainda falta.</p></header>
+    <div class="simples texto">
+      <h2>O que é</h2>
+      <p>Um site independente para andar, correr e pedalar em Belo Horizonte. Ele calcula rotas pelas ruas da cidade, mostra as ladeiras e diz por quais lugares o caminho passa. Não tem vínculo com a prefeitura nem com os bares.</p>
+      <h2>Ladeiras</h2>
+      <ul>
+        <li><b>A altitude</b> vem das curvas de nível de 1 metro da prefeitura, feitas com o levantamento a laser de 2015. Comparada com 14 marcos medidos em campo pelo IBGE, a diferença típica foi de 1 metro. Fora do limite da cidade, vale o satélite Copernicus.</li>
+        <li><b>A inclinação</b> é medida em trechos de pelo menos 30 metros. Rampas mais curtas que isso saem mais suaves do que são. A média das ruas dá <span data-numero="media"></span>%. O <a href="https://prefeitura.pbh.gov.br/noticias/mapa-de-declividades-de-bh-ja-esta-disponivel-para-consulta" target="_blank" rel="noopener">Mapa de Declividades da prefeitura e da UFMG</a>, com outro método, chega a 8,28%.</li>
+        <li><b>Em pontes, viadutos e túneis</b> a altitude vai reta de uma ponta à outra.</li>
+        <li><b>A subida total</b> soma os trechos em que o caminho ganha 2 metros ou mais. Menos que isso pode ser ruído.</li>
+        <li><b>Obras depois de 2015</b> que mudaram o terreno não aparecem.</li>
+      </ul>
+      <h2>Rotas</h2>
+      <ul>
+        <li><b>As ruas</b> são do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, mapa feito por voluntários, com dados de <span data-numero="data"></span>. Entram as ruas por onde se pode andar. Ficam de fora o Anel Rodoviário, as rodovias e os condomínios fechados.</li>
+        <li><b>Menos ladeira</b> troca subida por distância: aceita andar até 25% a mais para fugir dos trechos fortes, que pesam mais que proporcionalmente.</li>
+        <li><b>Lugares no caminho</b> são os que ficam a até 40 metros da rota. Praças e parques contam a até 20 metros da borda.</li>
+        <li><b>O tempo a pé</b> considera 5 km por hora andando, mais um minuto a cada 10 metros de subida. Correndo, vale a sua meta de pace, e cada metro subido conta como 8 metros a mais.</li>
+      </ul>
+      <h2 id="s-bike">De bicicleta</h2>
+      <ul>
+        <li><b>As ciclovias</b> são do <a href="https://dados.pbh.gov.br/" target="_blank" rel="noopener">cadastro da prefeitura</a>, de dezembro de 2026: <span data-numero="ciclovias"></span> km, contando os trechos divididos com pedestres e carros.</li>
+        <li><b>O caminho</b> segue a mão das ruas, prefere ciclovia e evita avenida movimentada, piso ruim e ladeira. Contramão, calçada e escada só entram em pedaços curtos, contados como "empurrar".</li>
+        <li><b>O tempo</b> parte da sua velocidade no plano e da força a mais que se faz na subida, com 90 kg entre pessoa e bicicleta. Na descida, o limite é de cerca de 30 km/h. Sinais e paradas não entram.</li>
+        <li><b>Mão de rua e ciclovia mudam.</b> A placa vale mais que o mapa.</li>
+      </ul>
+      <h2>Lugares</h2>
+      <ul>
+        <li><b>Bares com Alma</b> é um reconhecimento da Belotur e do Sebrae a bares com pelo menos trinta anos. A lista e as histórias estão no <a href="https://portalbelohorizonte.com.br/barescomalma" target="_blank" rel="noopener">Portal Belo Horizonte</a>. Aqui estão <span data-numero="alma"></span> dos 50, com textos resumidos a partir do portal.</li>
+        <li><b>Premiados</b> são <span data-numero="premiados"></span> bares que venceram o Comida di Buteco ou ficaram entre os cinco primeiros de 2024 a 2026, segundo <a href="https://bhaz.com.br/guia-bhaz/comida-di-buteco-2026/" target="_blank" rel="noopener">BHAZ</a>, <a href="https://www.hojeemdia.com.br/gastronomia/risoto-mineiro-conquista-o-comida-di-buteco-2026-em-belo-horizonte-veja-o-top-5-1.1119406" target="_blank" rel="noopener">Hoje em Dia</a>, <a href="https://www.itatiaia.com.br/gastronomia/quem-ganhou-o-comida-di-buteco-2025-em-bh/" target="_blank" rel="noopener">Itatiaia</a> e <a href="https://soubh.uai.com.br/noticias/gastronomia/comida-di-buteco-em-bh-relembre-os-bares-vencedores-dos-ultimos-5-anos/" target="_blank" rel="noopener">Sou BH</a>. O site não usa notas de clientes, porque os aplicativos que têm essas notas não permitem copiar.</li>
+        <li><b>Os outros bares</b> vêm do OpenStreetMap e do <a href="https://dados.pbh.gov.br/dataset/atividade-economica" target="_blank" rel="noopener">cadastro de empresas da prefeitura</a>, de dezembro de 2026. São <span data-numero="bares"></span> no total. Ficaram de fora os registros sem nome de bar, os de microempreendedor sem alvará e os sem ponto fixo, porque muitos são o endereço de casa da pessoa. A cidade tem <a href="https://www.uai.com.br/cidades/2026/03/02/a-capital-dos-botecos-tem-9-500-bares-espalhados-pela-cidade-e-o-reconhecimento-da-unesco-por-sua-gastronomia-unica/" target="_blank" rel="noopener">cerca de 9.500 bares</a>, segundo levantamento de março de 2026.</li>
+        <li><b>Bar antigo</b> é o que tem a empresa aberta há 30 anos ou mais. O bar pode ser mais velho que a empresa, ou ter mudado de dono e de nome.</li>
+        <li><b>História e cultura</b> vêm de <span data-numero="escolhidos"></span> lugares com descrição própria e fonte em cada ficha, e de <span data-numero="tombados"></span> bens tombados, da prefeitura e do Wikidata. Alguns têm endereço aproximado.</li>
+        <li><b>Praças e parques:</b> são <span data-numero="pracas"></span>, do OpenStreetMap e do cadastro da prefeitura.</li>
+        <li><b>Bares fecham e mudam.</b> Confira antes de ir, principalmente os horários.</li>
+      </ul>
+      <h2>De carro</h2>
+      <p>A página de carro mostra o que há em volta de um ponto, em linha reta. O caminho pelas ruas, a mão e o trânsito são do Google Maps, que abre com as paradas escolhidas.</p>
+      <h2>O que ainda falta</h2>
+      <ul>
+        <li>Mostrar as árvores. O OpenStreetMap tem só <span data-numero="arvores"></span> em toda a cidade, muito pouco para dizer quais ruas têm sombra.</li>
+        <li>Saber onde o asfalto, a calçada e a iluminação estão ruins.</li>
+      </ul>
+      <p>Para usar a rota no relógio ou no app de treino, veja <a href="#/gpx">como usar o GPX</a>.</p>
+      <p class="nota">Ruas, limites e parte dos lugares: © colaboradores do OpenStreetMap, licença ODbL. Curvas de nível, ciclovias, cadastro de empresas, praças e bens tombados: Prefeitura de Belo Horizonte, licença Creative Commons Atribuição, com adaptações. Bens tombados também do Wikidata, domínio público. Mapa de fundo: OpenFreeMap e OpenMapTiles. Altitude fora da cidade: produzido com Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p>BH a pé e de bike é um projeto independente, sem vínculo com a prefeitura.</p>
+  <p><a href="#/sobre">Sobre os dados</a><a href="#/gpx">Como usar o GPX</a></p>
+</footer>
+
+<noscript><p class="nota">Este site precisa de JavaScript para mostrar o mapa e as rotas.</p></noscript>
+<script id="maplibre" onerror="this.dataset.falhou=1" src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous" async></script>
+<script src="dados/lugares.js" defer></script>
+<script src="dados/abertura.js" defer></script>
+<script src="dados/rotas.js" defer></script>
+<script src="js/dados.js" defer></script>
+<script src="js/dica.js" defer></script>
+<script src="js/busca.js" defer></script>
+<script src="js/caminhos.js" defer></script>
+<script src="js/pins.js" defer></script>
+<script src="js/mapa.js" defer></script>
+<script src="js/rotas.js" defer></script>
+<script src="js/inicio.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
