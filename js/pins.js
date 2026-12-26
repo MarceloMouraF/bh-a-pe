@@ -7,7 +7,12 @@
   /** Abre o ponto exato no Google Maps, e não uma busca pelo nome. */
   S.pin = l => `https://www.google.com/maps/search/?api=1&query=${l.lat.toFixed(6)}%2C${l.lon.toFixed(6)}`;
   S.kml = (itens, nome) => `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(nome)}</name>\n${itens.map(l => `<Placemark><name>${esc(l.nome)}</name><description>${esc(l.desc || l.sub)}</description><Point><coordinates>${l.lon.toFixed(6)},${l.lat.toFixed(6)},0</coordinates></Point></Placemark>`).join('\n')}\n</Document></kml>\n`;
-  S.baixar = (texto, tipo, nome) => {
+  S.baixar = async (texto, tipo, nome) => {
+    // No aplicativo do iPhone, compartilhar é o jeito que funciona de salvar ou mandar o arquivo para outro app.
+    const arquivo = S.instalado && navigator.maxTouchPoints && new File([texto], nome, { type: tipo });
+    if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+      try { return await navigator.share({ files: [arquivo] }); } catch (e) { if (e.name === 'AbortError') return; }
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
     a.download = nome;

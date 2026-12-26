@@ -456,3 +456,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--azul2);margin:0;f
 .pins footer .r-mais{flex-basis:100%}
 .m-pins{width:100%;margin-top:12px}
 @media (max-width:640px){.pins{width:100vw;max-width:none;height:calc(100dvh - 40px);max-height:none;margin:auto 0 0;border-radius:18px 18px 0 0}.pins-filtros,.pins footer{padding-inline:18px}.pins-lista{padding:0 8px 0 18px}.pins-tipos{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding-inline:18px;scrollbar-width:none}.pins-tipos button{flex:none}}
+
+/* página do aplicativo */
+.texto .app-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.texto #app-instalar{margin-top:14px}
+#app-barra{display:block;width:100%;max-width:420px;height:12px;margin-top:16px;border:0;border-radius:6px;overflow:hidden;background:var(--claro);accent-color:var(--azul)}
+#app-barra::-webkit-progress-bar{background:var(--claro)}
+#app-barra::-webkit-progress-value{background:var(--azul);transition:width .2s}
+#app-barra::-moz-progress-bar{background:var(--azul)}
+#app-estado{min-height:1.500em;font-weight:600}

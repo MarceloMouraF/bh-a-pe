@@ -1,0 +1,40 @@
+{
+ "id": "/bh-a-pe/",
+ "name": "BH a pé e de bike",
+ "short_name": "BH a pé",
+ "description": "Rotas para andar, correr e pedalar em Belo Horizonte, com ladeiras, botecos e história.",
+ "lang": "pt-BR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "icones/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/cheio.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Fazer uma rota",
+   "url": "./#/rotas"
+  },
+  {
+   "name": "Ver o mapa",
+   "url": "./#/mapa"
+  }
+ ]
+}

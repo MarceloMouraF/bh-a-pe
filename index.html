@@ -17,6 +17,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Desenho da subida da Avenida Afonso Pena, com o nome do site.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/180.png">
+<meta name="apple-mobile-web-app-title" content="BH a pé">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23123c7c' d='M2 26V17a5 5 0 0 1 10 0v9zM12 26V11a6.500 6.500 0 0 1 13 0v15zM25 26v-8a2.750 2.750 0 0 1 5.500 0v8z'/%3E%3Cpath fill='%23dd7038' d='M1 27.500 31 24v5H1z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,6 +99,11 @@
       <div class="decada" id="i-decada" aria-live="polite"></div>
     </div>
 
+    <div class="bloco" data-app>
+      <div class="bloco-topo"><h2>Leve no celular</h2><p>O site também é um aplicativo. Instale, baixe o mapa da cidade e use na rua sem gastar internet.</p>
+        <div class="acoes"><a class="botao" href="#/app">Instalar no celular</a></div></div>
+    </div>
+
     <div class="bloco botecos">
       <div class="bloco-topo"><h2><span data-numero="bares"></span> bares no mapa</h2><p>Cada grupo tem um símbolo. Junte alguns em um rolê, e o site escolhe a ordem que anda menos.</p>
         <div class="acoes"><a class="botao claro" href="#/rotas/lugares?tema=bares">Montar um rolê</a></div></div>
@@ -140,6 +148,32 @@
       <div id="mapa" class="tela" aria-label="Mapa de lugares e ladeiras"></div>
       <p class="aviso-mapa" id="m-aviso" role="status" hidden></p>
       <article class="ficha" id="m-ficha" tabindex="-1" hidden></article>
+    </div>
+  </section>
+
+  <section class="pagina" data-pagina="app" hidden>
+    <header class="capa"><h1>BH a pé no celular</h1><p>Instale o site como aplicativo e baixe o mapa da cidade para usar sem internet.</p></header>
+    <div class="simples texto" id="app" data-caixas="[[-44.065,-20.06,-43.855,-19.775]]" data-estilos="positron">
+      <h2>1. Instale</h2>
+      <p id="app-ja" hidden>Você já está no aplicativo.</p>
+      <button type="button" class="botao" id="app-instalar" hidden>Instalar agora</button>
+      <div data-so="iphone"><h3>No iPhone</h3>
+        <ol><li>Abra este site no Safari.</li><li>Toque em Compartilhar, o quadrado com a seta para cima. Em versões novas, ele pode estar no menu de três pontos.</li><li>Escolha "Adicionar à Tela de Início" e confirme.</li></ol></div>
+      <div data-so="android"><h3>No Android</h3>
+        <ol><li>Abra este site no Chrome.</li><li>Toque no menu de três pontos.</li><li>Escolha "Adicionar à tela inicial" ou "Instalar app" e confirme.</li></ol></div>
+      <div data-so="computador"><h3>No computador</h3><p>No Chrome ou no Edge, clique no ícone de instalar, no fim da barra de endereço.</p></div>
+      <h2>2. Baixe o mapa</h2>
+      <p>O download guarda no aparelho as ruas, os lugares e o mapa de Belo Horizonte. São cerca de 10 MB, então prefira o Wi-Fi.</p>
+      <p class="nota" id="app-antes">Instale primeiro e baixe dentro do aplicativo. No iPhone, o que é baixado pelo Safari não vale para o aplicativo.</p>
+      <progress id="app-barra" max="1" hidden aria-label="Andamento"></progress>
+      <p id="app-estado" role="status"></p>
+      <div class="app-acoes"><button type="button" class="botao" id="app-baixar">Baixar o mapa</button><button type="button" class="botao vazado" id="app-apagar" hidden>Apagar do aparelho</button></div>
+      <h2>Sem internet, funciona</h2>
+      <ul><li>O mapa da cidade, com ruas, ladeiras, ciclovias e lugares.</li><li>As rotas a pé, de bike e de carro, e as rotas prontas.</li><li>Começar a rota de onde você está, porque o GPS não depende de internet.</li><li>Baixar o GPX e exportar pins.</li></ul>
+      <h2>Precisa de internet</h2>
+      <ul><li>Os botões que abrem o Google Maps e as páginas de outros sites.</li><li>O mapa fora de Belo Horizonte.</li></ul>
+      <h2>Gravar a corrida</h2>
+      <p>O aplicativo mostra a rota, mas não grava o percurso com a tela apagada. Para isso, <a href="#/gpx">leve o GPX para o relógio ou para o app de corrida</a>.</p>
     </div>
   </section>
 
@@ -270,7 +304,7 @@
 
 <footer class="rodape">
   <p>BH a pé e de bike é um projeto independente, sem vínculo com a prefeitura.</p>
-  <p><a href="#/sobre">Sobre os dados</a><a href="#/gpx">Como usar o GPX</a></p>
+  <p><a href="#/sobre">Sobre os dados</a><a href="#/gpx">Como usar o GPX</a><a href="#/app" data-app>Instalar no celular</a></p>
 </footer>
 
 <noscript><p class="nota">Este site precisa de JavaScript para mostrar o mapa e as rotas.</p></noscript>
@@ -286,6 +320,7 @@
 <script src="js/mapa.js" defer></script>
 <script src="js/rotas.js" defer></script>
 <script src="js/inicio.js" defer></script>
+<script src="js/instalar.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Troca de páginas pelo endereço (#/mapa, #/rotas/ate, #/lugar/mercado-central...).
 (function (S) {
-  const NOME = 'BH a pé e de bike', titulos = { inicio: NOME, mapa: 'Mapa', rotas: 'Rotas', gpx: 'Como usar o GPX', sobre: 'Sobre' };
+  const NOME = 'BH a pé e de bike', titulos = { inicio: NOME, mapa: 'Mapa', rotas: 'Rotas', gpx: 'Como usar o GPX', app: 'No celular', sobre: 'Sobre' };
   let anterior = null;
   function rota(ev) {
     const [caminho, q = ''] = location.hash.replace(/^#\/?/, '').split('?'), [nome, valor] = caminho.split('/');
